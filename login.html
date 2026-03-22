@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodLink AI - Login / Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #080d08;
+      --srf: #0e150e;
+      --srf2: #131f13;
+      --bdr: #1c2e1c;
+      --green: #3ddc84;
+      --green2: #22c55e;
+      --t: #dff0df;
+      --t-muted: #5e8060;
+      --radius: 12px;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--t);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--srf);
+      border: 1px solid var(--bdr);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    
+    .left-panel {
+      background: linear-gradient(135deg, var(--srf2), var(--srf));
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+    .brand-icon { font-size: 36px; }
+    .brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; }
+    .brand-name span { color: var(--green); }
+    .tagline { font-size: 14px; color: var(--t-muted); margin-bottom: 20px; }
+    .features { list-style: none; }
+    .features li { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--t-muted); }
+    .features li i { color: var(--green); }
+    
+    .right-panel {
+      padding: 30px 40px;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+    
+    .tabs { display: flex; gap: 10px; margin-bottom: 24px; }
+    
+    .tab {
+      flex: 1; padding: 12px; background: var(--srf2); border: 1px solid var(--bdr);
+      border-radius: 10px; color: var(--t-muted); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.2s;
+    }
+    .tab.active { background: var(--green); color: var(--bg); border-color: var(--green); }
+    .tab:hover:not(.active) { border-color: var(--green); color: var(--t); }
+    
+    h2 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; margin-bottom: 6px; }
+    .subtitle { font-size: 13px; color: var(--t-muted); margin-bottom: 20px; }
+    
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 600; color: var(--t-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 11px 14px; background: var(--srf2); border: 1px solid var(--bdr);
+      border-radius: 8px; color: var(--t); font-size: 14px; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--green); }
+    
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    
+    .btn {
+      width: 100%; padding: 14px; background: var(--green); border: none; border-radius: 10px;
+      color: var(--bg); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 8px;
+    }
+    .btn:hover { background: var(--green2); transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    
+    .divider { display: flex; align-items: center; gap: 15px; margin: 16px 0; color: var(--t-muted); font-size: 12px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--bdr); }
+    
+    .social-btns { display: flex; gap: 10px; }
+    .social-btn {
+      flex: 1; padding: 12px; background: var(--srf2); border: 1px solid var(--bdr);
+      border-radius: 8px; color: var(--t); font-size: 18px; cursor: pointer; transition: all 0.2s;
+    }
+    .social-btn:hover { border-color: var(--green); }
+    
+    .switch-mode { text-align: center; margin-top: 16px; font-size: 13px; color: var(--t-muted); }
+    .switch-mode a { color: var(--green); text-decoration: none; font-weight: 600; }
+    .switch-mode a:hover { text-decoration: underline; }
+    
+    .error-msg {
+      background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: #f87171;
+      padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none;
+    }
+    .error-msg.show { display: block; }
+    
+    .success-msg {
+      background: rgba(61,220,132,0.1); border: 1px solid rgba(61,220,132,0.3); color: var(--green);
+      padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none;
+    }
+    .success-msg.show { display: block; }
+    
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left-panel">
+      <div class="brand">
+        <span class="brand-icon">🍃</span>
+        <span class="brand-name">FoodLink<span>AI</span></span>
+      </div>
+      <p class="tagline">Smart Food Rescue Platform connecting restaurants, volunteers, and NGOs to fight hunger.</p>
+      <ul class="features">
+        <li><i class="fas fa-check-circle"></i> Post surplus food instantly</li>
+        <li><i class="fas fa-check-circle"></i> AI-powered NGO matching</li>
+        <li><i class="fas fa-check-circle"></i> Real-time hunger heatmap</li>
+        <li><i class="fas fa-check-circle"></i> Track deliveries live</li>
+        <li><i class="fas fa-check-circle"></i> Earn rewards & impact</li>
+      </ul>
+    </div>
+    
+    <div class="right-panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="restaurant" onclick="switchTab('restaurant')">
+          <i class="fas fa-utensils"></i> Restaurant
+        </div>
+        <div class="tab" data-tab="volunteer" onclick="switchTab('volunteer')">
+          <i class="fas fa-bicycle"></i> Volunteer
+        </div>
+        <div class="tab" data-tab="school" onclick="switchTab('school')">
+          <i class="fas fa-university"></i> School/College
+        </div>
+      </div>
+
+      <!-- ═══ LOGIN FORM ═══ -->
+      <div id="login-form">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to continue to FoodLink AI</p>
+        
+        <div class="error-msg" id="login-error"></div>
+        
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn" id="login-btn">Sign In</button>
+        </form>
+        
+        <div class="divider">or</div>
+        
+        <div class="social-btns">
+          <button class="social-btn" onclick="alert('Google sign-in coming soon!')"><i class="fab fa-google"></i></button>
+          <button class="social-btn" onclick="alert('Facebook sign-in coming soon!')"><i class="fab fa-facebook"></i></button>
+          <button class="social-btn" onclick="alert('Apple sign-in coming soon!')"><i class="fab fa-apple"></i></button>
+        </div>
+        
+        <p class="switch-mode">
+          Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a>
+        </p>
+      </div>
+
+      <!-- ═══ SIGNUP FORM ═══ -->
+      <div id="signup-form" style="display: none;">
+        <h2>Create Account</h2>
+        <p class="subtitle">Join FoodLink AI as a <span id="user-type-label">Restaurant</span></p>
+        
+        <div class="success-msg" id="signup-success"></div>
+        <div class="error-msg" id="signup-error"></div>
+        
+        <form onsubmit="handleSignup(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="signup-firstname" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" id="signup-lastname" placeholder="Doe" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="signup-email" placeholder="your@email.com" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="signup-phone" placeholder="+91 9876543210" required>
+          </div>
+          
+          <!-- Restaurant specific fields -->
+          <div id="restaurant-fields">
+            <div class="form-group">
+              <label>Restaurant Name</label>
+              <input type="text" id="signup-restaurant" placeholder="Hotel Paradise">
+            </div>
+            <div class="form-group">
+              <label>Restaurant Address</label>
+              <input type="text" id="signup-address" placeholder="123 Main Street, City">
+            </div>
+            <div class="form-group">
+              <label>City</label>
+              <select id="signup-city">
+                <option value="Chennai">Chennai</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Volunteer specific fields -->
+          <div id="volunteer-fields" style="display: none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Vehicle Type</label>
+                <select id="signup-vehicle">
+                  <option value="Bike">Bike</option>
+                  <option value="Car">Car</option>
+                  <option value="Bicycle">Bicycle</option>
+                  <option value="Walking">Walking</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>License Number</label>
+                <input type="text" id="signup-license" placeholder="TN 01 AB 1234">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Available Area</label>
+              <input type="text" id="signup-area" placeholder="e.g., Central Chennai">
+            </div>
+          </div>
+
+          <!-- School/College specific fields -->
+          <div id="school-fields" style="display: none;">
+            <div class="form-group">
+              <label>Institution Name</label>
+              <input type="text" id="signup-institution" placeholder="Loyola College / Don Bosco School">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>UDISE / College Code</label>
+                <input type="text" id="signup-code" placeholder="LC001 / DB101">
+              </div>
+              <div class="form-group">
+                <label>Canteen Manager Name</label>
+                <input type="text" id="signup-manager" placeholder="Dr. Ramesh / Mrs. Meena">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" id="signup-school-city" placeholder="Chennai">
+            </div>
+            <div class="form-group" style="margin-top: 10px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="signup-is-student" style="width: auto;" onclick="toggleStudentField()">
+              <label style="margin-bottom: 0; text-transform: none;">Registering as Student Volunteer (NSS)?</label>
+            </div>
+            <div id="student-nss-field" style="display: none; margin-top: 10px;">
+              <div class="form-group">
+                <label>NSS ID / Student ID</label>
+                <input type="text" id="signup-student-id" placeholder="NSS-2024-001">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Create a password (min 6 chars)" required minlength="6">
+          </div>
+          
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="signup-confirm" placeholder="Confirm your password" required>
+          </div>
+          
+          <button type="submit" class="btn" id="signup-btn">Create Account</button>
+        </form>
+        
+        <p class="switch-mode">
+          Already have an account? <a href="#" onclick="showLogin()">Sign In</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUserType = 'restaurant';
+    
+    function switchTab(type) {
+      currentUserType = type;
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === type);
+      });
+      document.getElementById('user-type-label').textContent = 
+        type === 'restaurant' ? 'Restaurant' : 
+        type === 'volunteer' ? 'Volunteer' : 'School/College';
+      
+      document.getElementById('restaurant-fields').style.display = type === 'restaurant' ? 'block' : 'none';
+      document.getElementById('volunteer-fields').style.display = type === 'volunteer' ? 'block' : 'none';
+      document.getElementById('school-fields').style.display = type === 'school' ? 'block' : 'none';
+      hideMessages();
+    }
+    
+    function toggleStudentField() {
+      const isStudent = document.getElementById('signup-is-student').checked;
+      document.getElementById('student-nss-field').style.display = isStudent ? 'block' : 'none';
+    }
+    
+    function showSignup() {
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('signup-form').style.display = 'block';
+      hideMessages();
+    }
+    
+    function showLogin() {
+      document.getElementById('signup-form').style.display = 'none';
+      document.getElementById('login-form').style.display = 'block';
+      hideMessages();
+    }
+    
+    function hideMessages() {
+      document.querySelectorAll('.error-msg, .success-msg').forEach(el => el.classList.remove('show'));
+    }
+    
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    
+    function showSuccess(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    
+    async function handleLogin(event) {
+      event.preventDefault();
+      hideMessages();
+      
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-btn');
+      
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('token', data.token);
+          window.location.href = 'index.html';
+        } else {
+          showError('login-error', data.message || 'Login failed. Please try again.');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showError('login-error', 'Unable to connect to server. Is the server running?');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+    
+    async function handleSignup(event) {
+      event.preventDefault();
+      hideMessages();
+      
+      const firstName = document.getElementById('signup-firstname').value;
+      const lastName = document.getElementById('signup-lastname').value;
+      const email = document.getElementById('signup-email').value;
+      const phone = document.getElementById('signup-phone').value;
+      const password = document.getElementById('signup-password').value;
+      const confirmPassword = document.getElementById('signup-confirm').value;
+      const btn = document.getElementById('signup-btn');
+      
+      let finalUserType = currentUserType;
+      if (currentUserType === 'school' && document.getElementById('signup-is-student').checked) {
+        finalUserType = 'student';
+      }
+      
+      if (password !== confirmPassword) {
+        showError('signup-error', 'Passwords do not match!');
+        return;
+      }
+      
+      if (password.length < 6) {
+        showError('signup-error', 'Password must be at least 6 characters!');
+        return;
+      }
+      
+      const userData = { firstName, lastName, email, phone, password, userType: finalUserType };
+      
+      if (currentUserType === 'restaurant') {
+        userData.restaurantName = document.getElementById('signup-restaurant').value;
+        userData.address = document.getElementById('signup-address').value;
+        userData.city = document.getElementById('signup-city').value;
+      } else if (currentUserType === 'volunteer') {
+        userData.vehicleType = document.getElementById('signup-vehicle').value;
+        userData.licenseNumber = document.getElementById('signup-license').value;
+        userData.availableArea = document.getElementById('signup-area').value;
+      } else if (currentUserType === 'school') {
+        userData.institutionName = document.getElementById('signup-institution').value;
+        userData.code = document.getElementById('signup-code').value;
+        userData.manager = document.getElementById('signup-manager').value;
+        userData.city = document.getElementById('signup-school-city').value;
+        if (finalUserType === 'student') {
+          userData.studentId = document.getElementById('signup-student-id').value;
+        }
+      }
+      
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+      
+      try {
+        const response = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(userData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showSuccess('signup-success', '✅ Account created successfully! Redirecting...');
+          // Auto-login with the returned token
+          localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('token', data.token);
+          setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+        } else {
+          showError('signup-error', data.message || 'Signup failed. Please try again.');
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      } catch (error) {
+        console.error('Signup error:', error);
+        showError('signup-error', 'Unable to connect to server. Is the server running?');
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    }
+  </script>
+</body>
+</html>

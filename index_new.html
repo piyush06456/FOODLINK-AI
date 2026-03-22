@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodLink AI — Smart Food Rescue Platform</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet Map (Free - No API Key Required) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <!-- ════════════ SIDEBAR ════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🍃</div>
+      <div>
+        <div class="logo-name">FoodLink<span class="logo-ai">AI</span></div>
+        <div class="logo-tag">Smart Food Rescue</div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main</div>
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+        <span class="nav-ico">📊</span> Dashboard
+      </a>
+      <a class="nav-item" data-page="map" onclick="navigate('map', this)">
+        <span class="nav-ico">🗺️</span> Hunger Heatmap
+      </a>
+      <a class="nav-item" data-page="food" onclick="navigate('food', this)">
+        <span class="nav-ico">🍽️</span> Food Listings
+        <span class="nav-badge red" id="badge-food">6</span>
+      </a>
+      <a class="nav-item" data-page="ai" onclick="navigate('ai', this)">
+        <span class="nav-ico">🤖</span> AI Assistant
+        <span class="nav-live">LIVE</span>
+      </a>
+      <a class="nav-item" data-page="predict" onclick="navigate('predict', this)">
+        <span class="nav-ico">🔮</span> Waste Predictor
+      </a>
+      
+      <div class="nav-label">Network</div>
+      <a class="nav-item" data-page="ngos" onclick="navigate('ngos', this)">
+        <span class="nav-ico">🏠</span> NGOs
+      </a>
+      <a class="nav-item" data-page="volunteers" onclick="navigate('volunteers', this)">
+        <span class="nav-ico">🚴</span> Volunteers
+      </a>
+      <a class="nav-item" data-page="leaderboard" onclick="navigate('leaderboard', this)">
+        <span class="nav-ico">🏆</span> Leaderboard
+      </a>
+      
+      <div class="nav-label">System</div>
+      <a class="nav-item" data-page="alerts" onclick="navigate('alerts', this)">
+        <span class="nav-ico">🔔</span> Alerts
+        <span class="nav-badge red" id="badge-alerts">3</span>
+      </a>
+<a class="nav-item" data-page="analytics" onclick="navigate('analytics', this)">
+        <span class="nav-ico">📈</span> Analytics
+      </a>
+<a id="sidebar-login" href="login.html" class="nav-item" style="background: var(--green-bg); border-color: var(--green); color: var(--green);">
+        <span class="nav-ico">🔑</span> Login / Sign Up
+      </a>
+    </nav>
+    
+    <div class="sidebar-user">
+      <div class="user-avatar">RK</div>
+      <div>
+        <div class="user-name">Raj Kumar</div>
+        <div class="user-role">Hotel Manager</div>
+      <div class="user-status"></div>
+  </aside>
+
+  <!-- ════════════ MAIN CONTENT ════════════ -->
+  <main class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="topbar-title" id="topbar-title">Dashboard</div>
+          <div class="topbar-sub" id="topbar-sub">Welcome back, Raj 👋</div>
+      </div>
+<div class="topbar-right">
+<a id="topbar-login" href="login.html" class="btn btn-outline" style="margin-right:8px">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+        <div class="ai-pulse">
+          <span class="pulse-dot"></span>
+          AI Active
+        </div>
+        <button class="btn btn-green" onclick="openPostModal()">
+          <i class="fas fa-plus"></i> Post Food
+        </button>
+      </div>
+    </header>
+
+    <div class="pages-wrap">
+      
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-row">
+          <div class="stat-card accent-green">
+            <div class="stat-label">Meals Rescued Today</div>
+            <div class="stat-value" data-count="247">0</div>
+            <div class="stat-trend up">↑ 12% vs yesterday</div>
+          <div class="stat-card accent-amber">
+            <div class="stat-label">Active Food Listings</div>
+            <div class="stat-value" data-count="6">0</div>
+            <div class="stat-trend up">↑ 2 urgent</div>
+          <div class="stat-card accent-red">
+            <div class="stat-label">Urgent Pickups</div>
+            <div class="stat-value" data-count="2">0</div>
+            <div class="stat-trend down">↓ 1 from last hr</div>
+          <div class="stat-card accent-blue">
+            <div class="stat-label">CO₂ Saved (kg)</div>
+            <div class="stat-value" data-count="89">0</div>
+            <div class="stat-trend up">↑ 15% this week</div>
+        </div>
+        
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">📈 Weekly Performance</div>
+              <div class="card-meta">Meals rescued</div>
+            <div class="bar-chart" id="weekly-chart"></div>
+          
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">📊 Monthly Growth</div>
+              <div class="card-meta">Trend</div>
+            <div class="bar-chart" id="monthly-chart"></div>
+          
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">🔔 Recent Activity</div>
+              <div class="card-meta">Live feed</div>
+            <div class="activity-list" id="activity-list"></div>
+          
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">🏠 Top NGOs</div>
+              <div class="card-meta">By capacity</div>
+            <div class="ngo-mini-list" id="ngo-mini-list"></div>
+        </div>
+        
+        <div class="quick-actions">
+          <button class="quick-btn" onclick="quickAsk('predict my waste')">
+            <span>🔮</span> Predict Waste
+          </button>
+          <button class="quick-btn" onclick="quickAsk('find hungry zones')">
+            <span>🗺️</span> Find Hungry Zones
+          </button>
+          <button class="quick-btn" onclick="quickAsk('best NGO match')">
+            <span>🤝</span> Match NGO
+          </button>
+          <button class="quick-btn" onclick="triggerSOS()">
+            <span>🚨</span> SOS Alert
+          </button>
+        </div>
+
+      <!-- MAP PAGE -->
+      <div class="page" id="page-map">
+        <div class="map-container">
+          <div id="map"></div>
+          <div class="map-legend">
+            <div class="legend-title">Hunger Zones</div>
+            <div class="legend-item"><span class="legend-dot high"></span> High Need</div>
+            <div class="legend-item"><span class="legend-dot medium"></span> Medium Need</div>
+            <div class="legend-item"><span class="legend-dot low"></span> Low Need</div>
+            <div class="legend-divider"></div>
+            <div class="legend-item"><span class="legend-dot ngo"></span> NGO</div>
+            <div class="legend-item"><span class="legend-dot restaurant"></span> Restaurant</div>
+          <div class="map-stats">
+            <div class="map-stat">
+              <span class="map-stat-val">8</span>
+              <span class="map-stat-lbl">Zones</span>
+            </div>
+            <div class="map-stat">
+              <span class="map-stat-val">4</span>
+              <span class="map-stat-lbl">NGOs</span>
+            </div>
+            <div class="map-stat">
+              <span class="map-stat-val">3</span>
+              <span class="map-stat-lbl">Restaurants</span>
+            </div>
+        </div>
+
+      <!-- FOOD LISTINGS PAGE -->
+      <div class="page" id="page-food">
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterFood('all', this)">All</button>
+          <button class="filter-btn" onclick="filterFood('available', this)">Available</button>
+          <button class="filter-btn" onclick="filterFood('urgent', this)">Urgent</button>
+          <button class="filter-btn" onclick="filterFood('claimed', this)">Claimed</button>
+        </div>
+        <div class="food-grid" id="food-grid"></div>
+
+      <!-- AI ASSISTANT PAGE -->
+      <div class="page" id="page-ai">
+        <div class="ai-container">
+          <div class="ai-msgs" id="ai-msgs">
+            <div class="msg ai">
+              <div class="msg-avatar ai">🔗</div>
+              <div class="msg-bubble">
+                <strong>👋 Welcome to FoodLink AI!</strong><br>
+                I'm your smart food rescue assistant. I can help you with:<br>
+                • 🔮 <strong>Predicting food waste</strong> before it happens<br>
+                • 🤝 <strong>Matching NGOs</strong> for your surplus<br>
+                • 🗺️ <strong>Finding hungry zones</strong> that need food<br>
+                • 🚴 <strong>Optimizing delivery routes</strong><br>
+                • 📊 <strong>Generating impact reports</strong><br>
+                What would you like help with?
+              </div>
+          </div>
+          <div class="ai-input-area">
+            <div class="quick-prompts">
+              <button onclick="quickAsk('predict my waste')">🔮 Predict waste</button>
+              <button onclick="quickAsk('find hungry zones')">🗺️ Hungry zones</button>
+              <button onclick="quickAsk('best NGO for paneer')">🤝 Match NGO</button>
+              <button onclick="quickAsk('my impact report')">📊 Impact</button>
+            </div>
+            <div class="input-row">
+              <input type="text" id="ai-input" placeholder="Ask me anything about food rescue..." onkeypress="if(event.key==='Enter')sendMsg()">
+              <button class="btn btn-green" onclick="sendMsg()">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+        </div>
+
+      <!-- WASTE PREDICTOR PAGE -->
+      <div class="page" id="page-predict">
+        <div class="predict-container">
+          <div class="predict-form">
+            <div class="form-title">🔮 AI Waste Prediction</div>
+            <div class="form-sub">Predict your food surplus before it happens</div>
+            
+            <div class="form-group">
+              <label>Event Type</label>
+              <select id="pred-type">
+                <option>Regular Day</option>
+                <option>Buffet</option>
+                <option>Event</option>
+                <option>Festival</option>
+                <option>Wedding</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Day of Week</label>
+              <select id="pred-day">
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+                <option>Sunday</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Weather Condition</label>
+              <select id="pred-weather">
+                <option>Clear</option>
+                <option>Cloudy</option>
+                <option>Rain</option>
+                <option>Hot Summer</option>
+                <option>Festival Day</option>
+                <option>Holiday</option>
+              </select>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>Expected Covers</label>
+                <input type="number" id="pred-covers" value="120" min="1">
+              </div>
+              <div class="form-group">
+                <label>Menu Items</label>
+                <input type="number" id="pred-items" value="25" min="1">
+              </div>
+            
+            <button class="btn btn-green" style="width:100%;justify-content:center;padding:14px" onclick="runPrediction()">
+              <i class="fas fa-brain"></i> Run Prediction
+            </button>
+          </div>
+          
+          <div class="predict-results" id="pred-results">
+            <div class="empty-state">
+              <div class="empty-icon">🔮</div>
+              <div class="empty-title">Ready to Predict</div>
+              <div class="empty-sub">Fill in the details and click "Run Prediction" to see AI forecast</div>
+          </div>
+      </div>
+
+      <!-- NGOS PAGE -->
+      <div class="page" id="page-ngos">
+        <div class="ngo-grid" id="ngo-grid"></div>
+
+      <!-- VOLUNTEERS PAGE -->
+      <div class="page" id="page-volunteers">
+        <div class="volunteer-header">
+          <h2>🚴 Delivery Volunteers</h2>
+          <p>Available volunteers near your location</p>
+        </div>
+        <div class="vol-grid" id="vol-grid"></div>
+
+      <!-- LEADERBOARD PAGE -->
+      <div class="page" id="page-leaderboard">
+        <div class="leaderboard-container">
+          <div class="lb-section">
+            <div class="lb-title">🍽️ Restaurant Rankings</div>
+            <div class="lb-list" id="lb-restaurants"></div>
+          <div class="lb-section">
+            <div class="lb-title">🏠 NGO Rankings</div>
+            <div class="lb-list" id="lb-ngos"></div>
+        </div>
+
+      <!-- ALERTS PAGE -->
+      <div class="page" id="page-alerts">
+        <div class="alerts-header">
+          <h2>🔔 Smart Alerts</h2>
+          <p>AI-powered notifications for urgent situations</p>
+        </div>
+        <div class="alerts-list" id="alerts-list"></div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">🍱 Food Type Distribution</div>
+            <div class="food-type-chart" id="food-type-chart"></div>
+          
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">📦 Pickup Efficiency Trend</div>
+            <div class="pickup-trend" id="pickup-trend"></div>
+          
+          <div class="card full-width">
+            <div class="card-hdr">
+              <div class="card-title">🗺️ Zone Impact Analysis</div>
+            <div class="zone-impact">
+              <div class="zone-row">
+                <div class="zone-name">Royapuram</div>
+                <div class="zone-bar"><div class="zone-fill high" style="width:85%"></div>
+                <div class="zone-stat">3,800 fed</div>
+              <div class="zone-row">
+                <div class="zone-name">North Chennai</div>
+                <div class="zone-bar"><div class="zone-fill high" style="width:78%"></div>
+                <div class="zone-stat">4,200 fed</div>
+              <div class="zone-row">
+                <div class="zone-name">Perambur</div>
+                <div class="zone-bar"><div class="zone-fill medium" style="width:62%"></div>
+                <div class="zone-stat">2,900 fed</div>
+              <div class="zone-row">
+                <div class="zone-name">Central Chennai</div>
+                <div class="zone-bar"><div class="zone-fill medium" style="width:48%"></div>
+                <div class="zone-stat">2,100 fed</div>
+              <div class="zone-row">
+                <div class="zone-name">T. Nagar</div>
+                <div class="zone-bar"><div class="zone-fill low" style="width:22%"></div>
+                <div class="zone-stat">800 fed</div>
+            </div>
+        </div>
+        
+        <!-- LOGIN PROMPT -->
+<div class="login-prompt" id="analytics-login">
+          <p>Want to contribute to the cause? Join as Restaurant or Volunteer!</p>
+          <a href="login.html" class="btn btn-green">
+            <i class="fas fa-sign-in-alt"></i> Login / Sign Up
+          </a>
+        </div>
+
+    </div>
+  </main>
+
+  <!-- ════════════ MODAL ════════════ -->
+  <div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closePostModal()">
+    <div class="modal">
+      <div class="modal-hdr">
+        <div class="modal-title">🍽️ Post Surplus Food</div>
+        <button class="modal-close" onclick="closePostModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Food Name</label>
+          <input type="text" id="m-name" placeholder="e.g., Paneer Butter Masala + Rice">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Quantity (kg)</label>
+            <input type="number" id="m-qty" placeholder="8">
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="m-type">
+              <option>Veg</option>
+              <option>Non-Veg</option>
+              <option>Vegan</option>
+            </select>
+          </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="m-addr" placeholder="Hotel Name, Area, Chennai">
+        </div>
+        <div class="form-group">
+          <label>Expiry Time</label>
+          <select id="m-expire">
+            <option>2 hours</option>
+            <option>3 hours</option>
+            <option>5 hours</option>
+            <option>8 hours</option>
+            <option>12 hours</option>
+          </select>
+        </div>
+        
+        <div class="upload-zone" id="upload-zone" onclick="fakeUpload()">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Click to upload food photo (optional)</div>
+        
+        <div class="safety-result" id="safety-result" style="display:none">
+          <div class="safety-badge">✅ AI Safety Check Passed</div>
+          <div class="safety-details">Dal Makhani — 94% Fresh • Safe until 9:30 PM</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closePostModal()">Cancel</button>
+        <button class="btn btn-green" onclick="submitFood()">
+          <i class="fas fa-paper-plane"></i> Post Now
+        </button>
+      </div>
+  </div>
+
+  <!-- ════════════ TOAST ════════════ -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">✓</div>
+    <div class="toast-msg" id="toast-msg">Success!</div>
+
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
